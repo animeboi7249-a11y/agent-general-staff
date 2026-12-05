@@ -1,0 +1,54 @@
+# verification_table.yaml — 每個 task class 嘅「完成證據」定義
+# 用途:gs.py verify 之前,先查此表;冇對應 class = 用 default(唔可以自創寬鬆標準)
+version: 1
+classes:
+
+  data_integrity_check:
+    definition: "重算每個項目嘅關鍵數值(頁數 / 大小 / hash),唔可以引用別人嘅結論"
+    method: script
+    pass: "所有項目 recomputed == expected"
+    fail: "任何一項唔符,或者有任何一項冇重算"
+    example: "2022 中文卷一實測 3 頁 vs 其他年份 14-17 頁"
+
+  script_build:
+    definition: "acceptance command 真跑過 + lint 乾淨"
+    method: script
+    pass: "self-test exit 0(N/N 期望達標)而且 ruff 冇新錯誤"
+    fail: "任何期望 FAIL,或者只係『應該冇問題』"
+
+  existing_file_change:
+    definition: "改動前後 diff + 相關測試"
+    method: script
+    pass: "diff 符合聲明嘅 expected_shape 而且測試通過"
+    fail: "diff 大過聲明(未申報改動)"
+
+  file_delivery:
+    definition: "檔案存在 + 記錄 sha256"
+    method: script
+    pass: "存在 + hash 對得上"
+    fail: "只有路徑聲明,冇 hash"
+
+  external_send:
+    definition: "平台回覆嘅外部 ID(唔可以用自己 log 當證據)"
+    method: manual_read
+    pass: "message_id / transaction id 存在"
+    fail: "『已發送』但冇外部 ID"
+
+  web_deploy:
+    definition: "HTTP 200 + 內容 hash 對得上"
+    method: script
+    pass: "200 + hash 相符"
+    fail: "只有『已部署』聲明"
+
+  research_report:
+    definition: "artifact 路徑 + 來源清單(含日期)"
+    method: manual_read
+    pass: "路徑存在 + 每個結論有來源"
+    fail: "結論冇來源 / 來源過期 >7 日未標 STALE"
+
+  default:
+    definition: "具名 artifact 路徑"
+    method: manual_read
+    pass: "路徑存在且內容對應 mission 目標"
+    fail: "冇路徑 = 未完成(口頭聲明唔算證據)"
+    note: "呢行係最後防線:冇證據就唔可以轉 COMPLETED(由 gs.py 硬性執行)"

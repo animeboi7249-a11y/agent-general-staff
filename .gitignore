@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+store/events.jsonl
+store/arch/
+store/archive/
+store/policies/
+store/trading/
+*.log
+.DS_Store
