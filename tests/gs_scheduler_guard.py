@@ -23,13 +23,14 @@ from __future__ import annotations
 import json
 import os
 import subprocess
+import sys
 import tempfile
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 PY = sys.executable
-GUARD = str(ROOT / "scripts" / "gs_scheduler_guard.py")
+GUARD = str(ROOT / "src" / "gs_scheduler_guard.py")
 
 FAILS: list[str] = []
 

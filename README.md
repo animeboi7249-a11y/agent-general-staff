@@ -93,12 +93,13 @@ On a clean clone of this repo:
 |---|---|
 | `src/gs_selftest.py` | **43/43** expectations met |
 | `src/gs_arch_cli.py invariants` | **18/18** invariants hold, 0 violations |
-| `tests/run_all.py` | **13 passed, 0 failed, 4 deployment-bound** |
+| `tests/run_all.py` | **17 passed, 0 failed, 0 skipped** |
 
-The four deployment-bound fixtures (`gs_auto_execute_failclosed`, `gs_arch_integration`,
-`gs_cohort_keys`, `gs_scheduler_guard`) exercise the original brokerage deployment — an external
-executor module and the scheduler's on-disk state. They are shipped as reference, not skipped
-silently: `tests/run_all.py` names each one and why it cannot run here.
+`tests/fakes/futu_gs_executor.py` is a **reference shim**, clearly not the deployed executor: it
+implements only the documented execution gate (same-day, per-book, authorised TRADE only; no averaging
+up; exposure headroom binds) so the safety fixture can exercise those rules without publishing broker
+code. Swap in your own executor and keep the same `executable` / `plan` / `book_equity` surface — the
+fixture keeps its teeth.
 
 Everything is stdlib Python. No API keys, no services, no model calls — the institution is the code
 path, not a prompt.
@@ -122,6 +123,34 @@ application would be a less honest repo.
   "deliberation mechanism demonstrated", not "staff institution proven".
 - The capability matrix records what was actually demonstrated, with the demonstration named. An
   empty cell means "not shown", not "assumed".
+
+## Wiring it into your own agent
+
+1. **Make the store the only truth.** Your task runner writes through `gs.py new` / `order` / `state`.
+   Nothing else may record state — otherwise the hash chain proves a history nobody used.
+2. **Separate the verifier from the executor.** Run verification in a different process with
+   `--raw-inputs`, and have it recompute the values. A verifier that reads the executor's own summary is
+   a review, and the engine labels it that way.
+3. **File objections from review, not from the executor.** An open material objection blocks
+   `COMPLETED` — that is the mechanism that stops "done" from being self-declared.
+4. **Gate externally-effective actions by tier.** T3 notifies, T4 needs an approval record; the state
+   machine refuses a T4 mission without one.
+5. **Record outcomes with a source id**, and promote policy only with a cohort — `NO LEARNING` is a
+   valid result and should be a normal output, not a failure.
+6. **Replace the shim, not the gate.** Point `executable()` at your real executor and keep the
+   refusals; the fixture in `tests/` is what tells you the refusals still work.
+
+```python
+# a minimal mission lifecycle
+gs("new", "--id", "M-101", "--intent", "ship the report", "--objective", "verified artifact",
+   "--end-state", "report exists and reconciles", "--tier", "T2", "--authority", "R1",
+   "--success", "8/8 fields", "--evidence", "reports/r.md", "--schwerpunkt", "reconciliation")
+gs("order", "--id", "M-101", "--purpose", "write and verify", "--verification", "recompute from RAW",
+   "--executor", "worker-1")
+gs("state", "--id", "M-101", "--to", "ACTIVE")
+gs("verify", "--mission", "M-101", "--result", "PASS", "--raw-inputs", "report.pdf", "--recomputed", "pages=16")
+gs("state", "--id", "M-101", "--to", "COMPLETED")
+```
 
 ## License
 

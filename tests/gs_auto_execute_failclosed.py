@@ -14,8 +14,10 @@ futu_gs_executor.executable(), and this fixture must go red.
 import pathlib
 import sys
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "scripts"))
-import futu_gs_executor as ex
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT / "tests" / "fakes"))
+import futu_gs_executor as ex   # reference shim: see tests/fakes/futu_gs_executor.py
 
 DAY = "2026-09-25"
 FAILS: list[str] = []

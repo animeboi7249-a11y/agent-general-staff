@@ -15,8 +15,11 @@ import sys
 import tempfile
 from pathlib import Path
 
-HERMES = Path(__file__).resolve().parents[2]
-GS = HERMES / "scripts" / "gs.py"
+ROOT = Path(__file__).resolve().parents[1]
+HERMES = ROOT
+SRC = ROOT / "src"
+STORE = ROOT / "store"
+GS = SRC / "gs.py"
 FAILS: list[str] = []
 
 

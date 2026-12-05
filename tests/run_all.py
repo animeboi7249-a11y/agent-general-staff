@@ -19,12 +19,9 @@ SRC = ROOT / "src"
 STORE = ROOT / "store"
 
 # fixtures that require the deployment tree (broker path / external modules)
-DEPLOYMENT_BOUND = {
-    "gs_auto_execute_failclosed.py": "imports futu_gs_executor (deployment module)",
-    "gs_arch_integration.py": "drives an external executor command",
-    "gs_cohort_keys.py": "expects <tmp>/gs/events.jsonl deployment layout",
-    "gs_scheduler_guard.py": "reads deployment scheduler state files",
-}
+# Kept for fixtures that genuinely cannot run outside a deployment. Empty today: the execution
+# gate is exercised through the reference shim in tests/fakes/.
+DEPLOYMENT_BOUND: dict[str, str] = {}
 
 
 def main() -> int:
